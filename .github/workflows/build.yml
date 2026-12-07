@@ -1,0 +1,87 @@
+name: Build CameraHUI (Android & iOS)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build_android:
+    name: Build Android APK & AAB
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: 'stable'
+          cache: true
+
+      - name: Sync App Config & Generate Launcher Icons
+        run: |
+          python3 scripts/apply_config.py
+          flutter pub get
+          dart run flutter_launcher_icons
+
+      - name: Analyze Dart Code
+        run: flutter analyze --no-fatal-infos
+
+      - name: Build Android APK (Release)
+        run: flutter build apk --release
+
+      - name: Build Android AppBundle (AAB)
+        run: flutter build appbundle --release
+
+      - name: Upload Android APK & AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: CameraHUI-Android
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/bundle/release/app-release.aab
+
+  build_ios:
+    name: Build iOS (Unsigned IPA)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: 'stable'
+          cache: true
+
+      - name: Sync App Config & Generate Launcher Icons
+        run: |
+          python3 scripts/apply_config.py
+          flutter pub get
+          dart run flutter_launcher_icons
+
+      - name: Install CocoaPods
+        run: |
+          cd ios
+          pod install --repo-update
+
+      - name: Build iOS (No Codesign)
+        run: flutter build ios --release --no-codesign
+
+      - name: Package Unsigned IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/ios/iphoneos/Runner.app Payload/
+          zip -r CameraHUI-iOS-unsigned.ipa Payload
+
+      - name: Upload iOS IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: CameraHUI-iOS
+          path: CameraHUI-iOS-unsigned.ipa

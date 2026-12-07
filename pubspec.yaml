@@ -1,0 +1,41 @@
+name: camerahui
+description: CameraHUI - Smart AI, Live Photo, Native 0.5x Ultra-Wide & Cinematic Camera App
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  camera: ^0.11.0+2
+  permission_handler: ^11.3.1
+  gal: ^2.3.0
+  path_provider: ^2.1.4
+  path: ^1.9.0
+  shared_preferences: ^2.3.2
+  image: ^4.2.0
+  video_player: ^2.9.2
+  sensors_plus: ^6.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.1
+
+flutter_launcher_icons:
+  android: "launcher_icon"
+  ios: true
+  image_path: "image/logo.png"
+  min_sdk_android: 24
+  adaptive_icon_background: "#0C0E12"
+  adaptive_icon_foreground: "image/logo.png"
+  remove_alpha_ios: true
+
+flutter:
+  uses-material-design: true
+  assets:
+    - image/logo.png
+    - config/app_config.yaml

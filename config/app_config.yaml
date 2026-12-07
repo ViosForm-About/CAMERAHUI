@@ -1,0 +1,12 @@
+# ==========================================================
+# CameraHUI - Pengaturan Utama Aplikasi
+# Ubah nama aplikasi, package ID, atau versi di sini,
+# lalu jalankan: python3 scripts/apply_config.py
+# ==========================================================
+app:
+  name: "CameraHUI"
+  package_id: "com.camerahui.app"
+  ios_bundle_id: "com.camerahui.app"
+  version: "1.0.0"
+  build_number: 1
+  logo_path: "image/logo.png"
